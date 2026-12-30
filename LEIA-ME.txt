@@ -1,0 +1,95 @@
+============================================================
+ PACOTE DE RESTAURAÇÃO DE VÍDEO CAM — 100% GRÁTIS
+ Feito pro Pedro / Jarvis — sem GPU no PC, sem pagar nada
+============================================================
+
+O QUE TEM AQUI
+  1_PREPARAR_LOCAL.bat       -> limpeza rápida no teu notebook (FFmpeg)
+  CAM_Restauracao_Colab.ipynb ->pipeline completo com IA no Google Colab (GPU T4 grátis)
+  LEIA-ME.txt                -> este manual
+
+------------------------------------------------------------
+PASSO 1 — TESTE RÁPIDO NO NOTEBOOK (2 min)
+------------------------------------------------------------
+Arraste o arquivo MP4 em cima do "1_PREPARAR_LOCAL.bat".
+Ele gera "limpo_local.mp4" na mesma pasta: corta tremor, chiado,
+realça nitidez e normaliza o volume. Já dá uma melhorada boa.
+
+Se der erro "FFmpeg nao encontrado", abre o terminal e roda:
+    winget install Gyan.FFmpeg
+Depois fecha e reabre o .bat.
+
+------------------------------------------------------------
+PASSO 2 — IA NO COLAB (onde o ganho real acontece)
+------------------------------------------------------------
+1. Sobe teu MP4 UMA VEZ só no Google Drive, dentro de uma pasta:
+       MyDrive/cam_restauracao/entrada.mp4
+   (se o arquivo tiver outro nome, altera a linha ARQUIVO na célula
+    de CONFIGURAÇÃO do notebook)
+
+2. Abre https://colab.research.google.com/
+   Menu Arquivo > Abrir notebook > aba "Google Drive" > seleciona
+   CAM_Restauracao_Colab.ipynb (se ainda não estiver no Drive,
+   arrasta o .ipynb pra página do Colab).
+
+3. Menu "Ambiente de execução" > "Alterar tipo de ambiente de
+   execução" > GPU: T4 > Salvar.
+
+4. Roda as células em ordem (ou "Ambiente de execução" >
+   "Executar tudo"). A 1ª monta o Drive e instala as libs.
+
+5. IMPORTANTE: a célula de CONFIGURAÇÃO vem com
+       MODO_TESTE = True
+   Isso processa só os primeiros 30 segundos e gera
+   "saida/TESTE_30s.mp4" pra tu conferir imagem e áudio rápido.
+   Se gostou, muda pra:
+       MODO_TESTE = False
+   e roda "Executar tudo" de novo. As etapas já concluídas são
+   puladas automaticamente (não refaz nada).
+
+6. Arquivo final:
+       MyDrive/cam_restauracao/saida/FINAL_assistivel.mp4
+
+------------------------------------------------------------
+O QUE CADA ETAPA FAZ (na ordem)
+------------------------------------------------------------
+1. FFmpeg        -> detecta e corta borda preta, deshake (tremor),
+                    hqdn3d (ruído), unsharp (nitidez), divisão em
+                    pedaços de 20 min (cabe na cota grátis)
+2. DeepFilterNet -> IA de áudio: limpa ruído de sala/chiado
+                    mantendo a voz, processado em blocos de 10 min
+                    pra não estourar memória
+3. Demucs        -> separa "voz" de "plateia + trilha" e remixa
+                    com voz em destaque (1.15) e resto baixo (0.35)
+4. Real-ESRGAN   -> upscale x2 na GPU, frame a frame, sem arquivo
+                    temporário (manda direto pro FFmpeg)
+5. Final         -> junta os pedaços e muxa o áudio limpo, AAC 192k
+
+------------------------------------------------------------
+DICAS IMPORTANTES
+------------------------------------------------------------
+* Se o Colab desconectar no meio: não apaga nada. Só reconecta,
+  monta o Drive de novo e roda as células de novo — ele pula
+  todos os pedaços já prontos.
+* A cota gratuita do Colab (T4) é limitada por dia. Um filme de
+  2h30 pode precisar de 2 sessões/dias. Pedaços de 20 min existem
+  justamente pra isso.
+* Se o Wi-Fi/tether cair no upload: comprime o arquivo antes com
+  CRF 23 ou reduz a resolução; o CAM já não tem detalhe pra perder.
+* Se Demucs falhar por qualquer motivo, o notebook avisa e segue
+  só com DeepFilterNet (o resultado ainda melhora bastante).
+* Se quiser pular a imagem (mais rápido), muda:
+      USAR_ESCALONAMENTO = False
+* Se quiser pular o Demucs (mais rápido), muda:
+      USAR_DEMUCSES = False
+
+------------------------------------------------------------
+LIMITE HONESTO
+------------------------------------------------------------
+IA limpa ruído, tremor e dá nitidez, mas NÃO recupera som, grave,
+agudo ou detalhe que nunca entraram no microfone/lente da sala.
+O resultado é uma "CAM turbinada": de insuportável pra assistível,
+não vira Blu-ray. A faixa de dublagem oficial só existe no cinema
+ou no lançamento digital/streaming da Disney.
+
+Só processe arquivos que você tenha direito de usar.
